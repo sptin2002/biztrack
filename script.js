@@ -9,46 +9,8 @@ function closeSidebar() {
   document.getElementById('sidebar').style.display = 'none';
 }
 
-function getText(key) {
-  const language = getCurrentLanguage();
-  return translations[language][key] || key;
-}
 
-function getExpenseCategoryKey(category) {
-  const categoryKeys = {
-    "Rent": "rent",
-    "Order Fulfillment": "orderFulfillment",
-    "Utilities": "utilities",
-    "Supplies": "supplies",
-    "Miscellaneous": "miscellaneous"
-  };
-
-  return categoryKeys[category] || category;
-}
-
-function translateExpenseCategory(category) {
-  const key = getExpenseCategoryKey(category);
-  return getText(key);
-}
-
-function getProductCategoryKey(category) {
-  const categoryKeys = {
-    "Hats": "hats",
-    "Drinkware": "drinkware",
-    "Clothing": "clothing",
-    "Accessories": "accessories",
-    "Home decor": "homeDecor"
-  };
-
-  return categoryKeys[category] || category;
-}
-
-function translateProductCategory(category) {
-  const key = getProductCategoryKey(category);
-  return getText(key);
-}
-
-function renderDashboardSummary() {
+window.onload = function () {
   const expenses = JSON.parse(localStorage.getItem('bizTrackTransactions')) || [
     {
       trID: 1,
@@ -155,25 +117,25 @@ function renderDashboardSummary() {
   const ordDiv = document.getElementById('num-orders');
 
   revDiv.innerHTML = `
-      <span class="title">${getText("revenue")}</span>
+      <span class="title">Revenue</span>
       <span class="amount-value">$${totalRevenues.toFixed(2)}</span> 
   `;
 
   expDiv.innerHTML = `
-    <span class="title">${getText("expenses")}</span>
+    <span class="title">Expenses</span>
     <span class="amount-value">$${totalExpenses.toFixed(2)}</span>
   `;
 
   balDiv.innerHTML = `
-    <span class="title">${getText("balance")}</span>
+    <span class="title">Balance</span>
     <span class="amount-value">$${totalBalance.toFixed(2)}</span>
   `;
 
   ordDiv.innerHTML = `
-    <span class="title">${getText("ordersCount")}</span>
+    <span class="title">Orders</span>
     <span class="amount-value">${numOrders}</span>
   `;
-}
+};
 
 function calculateExpTotal(transactions) {
   return transactions.reduce((total, transaction) => total + transaction.trAmount, 0);
@@ -184,8 +146,6 @@ function calculateRevTotal(orders) {
 
 
 // ---------- CHARTS ----------
-let barChartInstance = null;
-let donutChartInstance = null;
 
 // BAR CHART
 
@@ -257,7 +217,7 @@ function initializeChart() {
 
   const barChartOptions = {
       series: [{
-          name: getText("totalSales"),
+          name: "Total Sales",
           data: Object.values(sortedCategorySales),
       }],
       chart: {
@@ -287,14 +247,14 @@ function initializeChart() {
         opacity: 0.7,
       },
       xaxis: {
-        categories: Object.keys(sortedCategorySales).map(category => translateProductCategory(category)),
+        categories: Object.keys(sortedCategorySales),
         axisTicks: {
           show: false,
         },
       },
       yaxis: {
         title: {
-          text: getText("totalSalesDollars"),
+          text: 'Total Sales ($)',
         },
         axisTicks: {
           show: false,
@@ -309,14 +269,10 @@ function initializeChart() {
       }
     };
     
-  if (barChartInstance) {
-    barChartInstance.destroy();
-  }
-
-  barChartInstance = new ApexCharts(
+  const barChart = new ApexCharts(
     document.querySelector('#bar-chart'), barChartOptions
   );
-  barChartInstance.render();
+  barChart.render();
 
 
   // DONUT CHART
@@ -378,7 +334,7 @@ function initializeChart() {
 
   const donutChartOptions = {
     series: Object.values(categoryExpData),
-    labels: Object.keys(categoryExpData).map(category => translateExpenseCategory(category)),
+    labels: Object.keys(categoryExpData),
     chart: {
       // height: 350,
       type: 'donut',
@@ -423,23 +379,9 @@ function initializeChart() {
     },
   };
   
-  if (donutChartInstance) {
-    donutChartInstance.destroy();
-  }
-
-  donutChartInstance = new ApexCharts(
+  const donutChart = new ApexCharts(
     document.querySelector('#donut-chart'),
     donutChartOptions
   );
-  donutChartInstance.render();
+  donutChart.render();
 };
-
-window.addEventListener("load", () => {
-  renderDashboardSummary();
-  initializeChart();
-});
-
-document.addEventListener("languageChanged", () => {
-  renderDashboardSummary();
-  initializeChart();
-});
